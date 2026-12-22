@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@source '../js';
+@source not '../../storage';
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-primary: #4c1d95;
+    --color-primary-hover: #5b21b6;
+    --color-primary-dark: #3b0764;
+}
+
+:root {
+    --background: #ffffff;
+    --foreground: #09090b;
+    --primary: #4c1d95;
+    --primary-hover: #5b21b6;
+    --primary-foreground: #ffffff;
+    --border: #e4e4e7;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+}
+
+.dark {
+    --background: #09090b;
+    --foreground: #fafafa;
+    --primary: #7c3aed;
+    --primary-hover: #6d28d9;
+    --primary-foreground: #ffffff;
+    --border: #27272a;
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+}
+
+body {
+    background-color: var(--background);
+    color: var(--foreground);
+}
