@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { DataTable, type PaginatedData } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from '@/components/Toast';
 
 interface UserRow {
     id: number;
@@ -34,7 +35,13 @@ export default function UsersIndex({ users, filters }: Props) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post('/users', form, { onSuccess: () => setOpen(false) });
+        router.post('/users', form, {
+            onSuccess: () => {
+                setOpen(false);
+                toast.success('User baru berhasil ditambahkan.');
+            },
+            onError: () => toast.error('Gagal menambahkan user.'),
+        });
     };
 
     return (
@@ -88,7 +95,13 @@ export default function UsersIndex({ users, filters }: Props) {
                                 <td className="px-4 py-3 text-right">
                                     <button
                                         type="button"
-                                        onClick={() => confirm(`Hapus user "${u.name}"?`) && router.delete(`/users/${u.id}`)}
+                                        onClick={() =>
+                                            confirm(`Hapus user "${u.name}"?`) &&
+                                            router.delete(`/users/${u.id}`, {
+                                                onSuccess: () => toast.success('User berhasil dihapus.'),
+                                                onError: () => toast.error('Gagal menghapus user.'),
+                                            })
+                                        }
                                         className="rounded p-1.5 text-red-600 hover:bg-red-50"
                                     >
                                         <Trash2 className="size-4" />

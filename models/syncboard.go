@@ -15,6 +15,7 @@ type Client struct {
 	AssignedStaffID *int64    `json:"assigned_staff_id"`
 	IsActive        bool      `json:"is_active"`
 	Notes           *string   `json:"notes"`
+	ActiveServices  *string   `json:"active_services"`
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
 }
@@ -120,6 +121,18 @@ type ActivityLog struct {
 	SubjectType *string   `json:"subject_type"`
 	SubjectID   *int64    `json:"subject_id"`
 	Description string    `json:"description"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type Service struct {
+	ID          int64     `json:"id"`
+	Code        *string   `json:"code"`
+	Name        string    `json:"name"`
+	Category    string    `json:"category"`
+	Description *string   `json:"description"`
+	BasePrice   int64     `json:"base_price"`
+	IsActive    bool      `json:"is_active"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }

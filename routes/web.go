@@ -12,6 +12,7 @@ import (
 	"app/handlers/clients"
 	"app/handlers/dashboard"
 	"app/handlers/reports"
+	"app/handlers/services"
 	"app/handlers/tasks"
 	"app/handlers/users"
 )
@@ -32,6 +33,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/clients", clients.Store)
 	route.Put("/clients/{id}", clients.Update)
 	route.Delete("/clients/{id}", clients.Destroy)
+
+	// Master Layanan
+	route.Get("/services", services.Index)
+	route.Post("/services", services.Store)
+	route.Put("/services/{id}", services.Update)
+	route.Delete("/services/{id}", services.Destroy)
 
 	// Kanban & List Tugas
 	route.Get("/tasks", tasks.Index)

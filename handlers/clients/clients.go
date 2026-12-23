@@ -37,7 +37,16 @@ func Index(r *web.Request) *web.Response {
 
 	countRes, _ := db.SelectOne[struct{ Count int }](ctx, "select count(*) as count from clients where "+clause, args...)
 	queryArgs := append(append([]any{}, args...), perPage, offset)
-	rows, err := db.Select[models.Client](ctx, fmt.Sprintf("select * from clients where %s order by name asc limit ? offset ?", clause), queryArgs...)
+	rows, err := db.Select[models.Client](ctx, fmt.Sprintf(`
+		select c.*,
+			(select string_agg(distinct t.category, ', ' order by t.category)
+			 from tasks t
+			 where t.client_id = c.id and t.status != 'done') as active_services
+		from clients c
+		where %s
+		order by c.name asc
+		limit ? offset ?
+	`, clause), queryArgs...)
 	if err != nil {
 		return web.Abort(http.StatusInternalServerError)
 	}
@@ -98,7 +107,10 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	id := r.RouteField("id")
+	id, err := r.PathInt("id")
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
 	var body struct {
 		Name            string  `json:"name"`
 		EntityType      string  `json:"entity_type"`
@@ -116,7 +128,7 @@ func Update(r *web.Request) *web.Response {
 		return web.JSON(map[string]string{"error": "Nama klien wajib diisi"}).WithStatus(http.StatusUnprocessableEntity)
 	}
 
-	_, err := db.Exec(r.Context(), `
+	_, err = db.Exec(r.Context(), `
 		update clients set name = ?, entity_type = ?, npwp = ?, tax_status = ?, pic_name = ?, email = ?, phone = ?, address = ?, assigned_staff_id = ?, is_active = ?, notes = ?, updated_at = ?
 		where id = ?
 	`, body.Name, body.EntityType, body.NPWP, body.TaxStatus, body.PICName, body.Email, body.Phone, body.Address, body.AssignedStaffID, body.IsActive, body.Notes, time.Now().UTC(), id)
@@ -128,7 +140,10 @@ func Update(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	id := r.RouteField("id")
+	id, err := r.PathInt("id")
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
 	if _, err := db.Exec(r.Context(), "delete from clients where id = ?", id); err != nil {
 		return web.Abort(http.StatusInternalServerError)
 	}

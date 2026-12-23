@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Briefcase,
     Building2,
     CalendarDays,
     FileSpreadsheet,
@@ -11,10 +12,13 @@ import {
     X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Toaster } from '@/components/Toast';
 
 const navItems = [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
     { label: 'Master Klien', href: '/clients', icon: Building2 },
+    { label: 'Master Layanan', href: '/services', icon: Briefcase },
     { label: 'Kanban Tugas', href: '/tasks', icon: KanbanSquare },
     { label: 'Kalender Pajak', href: '/calendar', icon: CalendarDays },
     { label: 'Laporan Pajak', href: '/reports', icon: FileSpreadsheet },
@@ -37,6 +41,7 @@ export default function AppLayout({
 
     return (
         <div className="min-h-screen bg-[#f8f7fc] text-[#09090b] dark:bg-[#09090b] dark:text-[#fafafa]">
+            <Toaster />
             {/* Mobile Backdrop */}
             {sidebarOpen && (
                 <div
@@ -114,7 +119,10 @@ export default function AppLayout({
                             {subtitle && <p className="hidden text-xs text-zinc-500 sm:block">{subtitle}</p>}
                         </div>
                     </div>
-                    {actions && <div className="flex items-center gap-2">{actions}</div>}
+                    <div className="flex items-center gap-2">
+                        {actions}
+                        <ThemeToggle />
+                    </div>
                 </header>
 
                 <main className="p-4 md:p-6">{children}</main>

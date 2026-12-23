@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { DataTable, type PaginatedData } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from '@/components/Toast';
 
 interface Client {
     id: number;
@@ -17,6 +18,7 @@ interface Client {
     address: string | null;
     assigned_staff_id: number | null;
     is_active: boolean;
+    active_services: string | null;
 }
 
 interface Props {
@@ -86,9 +88,21 @@ export default function ClientsIndex({ clients, staffList, filters }: Props) {
             assigned_staff_id: form.assigned_staff_id ? Number(form.assigned_staff_id) : null,
         };
         if (editing) {
-            router.put(`/clients/${editing.id}`, payload, { onSuccess: () => setOpen(false) });
+            router.put(`/clients/${editing.id}`, payload, {
+                onSuccess: () => {
+                    setOpen(false);
+                    toast.success('Data klien berhasil diperbarui.');
+                },
+                onError: () => toast.error('Gagal memperbarui data klien.'),
+            });
         } else {
-            router.post('/clients', payload, { onSuccess: () => setOpen(false) });
+            router.post('/clients', payload, {
+                onSuccess: () => {
+                    setOpen(false);
+                    toast.success('Klien baru berhasil ditambahkan.');
+                },
+                onError: () => toast.error('Gagal menambahkan klien.'),
+            });
         }
     };
 
@@ -135,7 +149,7 @@ export default function ClientsIndex({ clients, staffList, filters }: Props) {
                     <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
                         <tr>
                             <th className="px-4 py-3">Nama Klien</th>
-                            <th className="px-4 py-3">NPWP</th>
+                            <th className="px-4 py-3">Layanan Aktif</th>
                             <th className="px-4 py-3">Status</th>
                             <th className="px-4 py-3">PIC & Kontak</th>
                             <th className="px-4 py-3 text-right">Aksi</th>
@@ -153,9 +167,25 @@ export default function ClientsIndex({ clients, staffList, filters }: Props) {
                                 <tr key={c.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
                                     <td className="px-4 py-3">
                                         <div className="font-medium">{c.name}</div>
-                                        <div className="text-xs text-zinc-500 uppercase">{c.entity_type}</div>
+                                        <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
+                                            <span className="uppercase">{c.entity_type}</span>
+                                            <span>&bull;</span>
+                                            <span className="font-mono">{c.npwp ?? '-'}</span>
+                                        </div>
                                     </td>
-                                    <td className="px-4 py-3 font-mono text-xs">{c.npwp ?? '-'}</td>
+                                    <td className="px-4 py-3">
+                                        {c.active_services ? (
+                                            <div className="flex flex-wrap gap-1">
+                                                {c.active_services.split(', ').map((svc) => (
+                                                    <StatusBadge key={svc} tone="purple">
+                                                        {svc}
+                                                    </StatusBadge>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <span className="text-xs text-zinc-400">Belum ada</span>
+                                        )}
+                                    </td>
                                     <td className="px-4 py-3">
                                         <StatusBadge tone={c.tax_status === 'pkp' ? 'purple' : 'gray'}>
                                             {c.tax_status === 'pkp' ? 'PKP' : 'Non-PKP'}
@@ -171,7 +201,13 @@ export default function ClientsIndex({ clients, staffList, filters }: Props) {
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => confirm(`Hapus klien "${c.name}"?`) && router.delete(`/clients/${c.id}`)}
+                                            onClick={() =>
+                                                confirm(`Hapus klien "${c.name}"?`) &&
+                                                router.delete(`/clients/${c.id}`, {
+                                                    onSuccess: () => toast.success('Data klien berhasil dihapus.'),
+                                                    onError: () => toast.error('Gagal menghapus data klien.'),
+                                                })
+                                            }
                                             className="ml-1 rounded p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
                                         >
                                             <Trash2 className="size-4" />

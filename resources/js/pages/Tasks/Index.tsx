@@ -3,6 +3,7 @@ import { Calendar, KanbanSquare, List, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from '@/components/Toast';
 
 interface TaskItem {
     id: number;
@@ -45,13 +46,31 @@ export default function TasksIndex({ tasks, view, clients, statuses, categories,
 
     const handleDrop = (targetStatus: string) => {
         if (!draggedId) return;
-        router.patch(`/tasks/${draggedId}/move`, { status: targetStatus, position: 0 }, { preserveScroll: true });
+        router.patch(
+            `/tasks/${draggedId}/move`,
+            { status: targetStatus, position: 0 },
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success(`Tugas dipindahkan ke ${statuses[targetStatus] ?? targetStatus}.`),
+                onError: () => toast.error('Gagal memindahkan tugas.'),
+            },
+        );
         setDraggedId(null);
     };
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post('/tasks', { ...form, client_id: Number(form.client_id) }, { onSuccess: () => setOpen(false) });
+        router.post(
+            '/tasks',
+            { ...form, client_id: Number(form.client_id) },
+            {
+                onSuccess: () => {
+                    setOpen(false);
+                    toast.success('Tugas baru berhasil ditambahkan.');
+                },
+                onError: () => toast.error('Gagal menambahkan tugas.'),
+            },
+        );
     };
 
     const priorityTone = (p: string) => (p === 'urgent' ? 'red' : p === 'high' ? 'amber' : p === 'medium' ? 'purple' : 'gray');
@@ -129,7 +148,13 @@ export default function TasksIndex({ tasks, view, clients, statuses, categories,
                                                 </span>
                                                 <button
                                                     type="button"
-                                                    onClick={() => confirm('Hapus tugas ini?') && router.delete(`/tasks/${t.id}`)}
+                                                    onClick={() =>
+                                                        confirm('Hapus tugas ini?') &&
+                                                        router.delete(`/tasks/${t.id}`, {
+                                                            onSuccess: () => toast.success('Tugas berhasil dihapus.'),
+                                                            onError: () => toast.error('Gagal menghapus tugas.'),
+                                                        })
+                                                    }
                                                     className="text-zinc-400 hover:text-red-600"
                                                 >
                                                     <Trash2 className="size-3.5" />

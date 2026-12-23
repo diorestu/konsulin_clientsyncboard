@@ -108,7 +108,10 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	id := r.RouteField("id")
+	id, err := r.PathInt("id")
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
 	if _, err := db.Exec(r.Context(), "delete from tax_reports where id = ?", id); err != nil {
 		return web.Abort(http.StatusInternalServerError)
 	}

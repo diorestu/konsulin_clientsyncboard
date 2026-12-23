@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { DataTable, type PaginatedData } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from '@/components/Toast';
 
 interface TaxReport {
     id: number;
@@ -42,7 +43,17 @@ export default function ReportsIndex({ reports, clients, filters }: Props) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post('/reports', { ...form, client_id: Number(form.client_id) }, { onSuccess: () => setOpen(false) });
+        router.post(
+            '/reports',
+            { ...form, client_id: Number(form.client_id) },
+            {
+                onSuccess: () => {
+                    setOpen(false);
+                    toast.success('Laporan pajak berhasil disimpan.');
+                },
+                onError: () => toast.error('Gagal menyimpan laporan pajak.'),
+            },
+        );
     };
 
     return (
@@ -110,7 +121,13 @@ export default function ReportsIndex({ reports, clients, filters }: Props) {
                                 <td className="px-4 py-3 text-right">
                                     <button
                                         type="button"
-                                        onClick={() => confirm('Hapus laporan ini?') && router.delete(`/reports/${r.id}`)}
+                                        onClick={() =>
+                                            confirm('Hapus laporan ini?') &&
+                                            router.delete(`/reports/${r.id}`, {
+                                                onSuccess: () => toast.success('Laporan pajak berhasil dihapus.'),
+                                                onError: () => toast.error('Gagal menghapus laporan pajak.'),
+                                            })
+                                        }
                                         className="rounded p-1.5 text-red-600 hover:bg-red-50"
                                     >
                                         <Trash2 className="size-4" />

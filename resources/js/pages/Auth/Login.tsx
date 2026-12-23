@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Login({ error }: { error?: string }) {
     const [email, setEmail] = useState('');
@@ -19,8 +20,11 @@ export default function Login({ error }: { error?: string }) {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#f8f7fc] px-4 py-12 dark:bg-[#09090b]">
+        <div className="relative flex min-h-screen items-center justify-center bg-[#f8f7fc] px-4 py-12 dark:bg-[#09090b]">
             <Head title="Login - Client Sync Board" />
+            <div className="fixed top-4 right-4">
+                <ThemeToggle />
+            </div>
 
             <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-[#111114]">
                 <div className="mb-8 flex flex-col items-center text-center">
@@ -55,7 +59,7 @@ export default function Login({ error }: { error?: string }) {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="admin@syncboard.id"
-                                className="h-10 w-full rounded-lg border border-zinc-200 bg-white pr-3 pl-9 text-sm outline-none focus:border-[#4C1D95] focus:ring-2 focus:ring-[#4C1D95]/20 dark:border-zinc-700 dark:bg-zinc-900"
+                                className="h-10 w-full rounded-lg border border-zinc-200 bg-white pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-[#4C1D95] focus:ring-2 focus:ring-[#4C1D95]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                             />
                         </div>
                     </div>
@@ -72,7 +76,7 @@ export default function Login({ error }: { error?: string }) {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="h-10 w-full rounded-lg border border-zinc-200 bg-white pr-3 pl-9 text-sm outline-none focus:border-[#4C1D95] focus:ring-2 focus:ring-[#4C1D95]/20 dark:border-zinc-700 dark:bg-zinc-900"
+                                className="h-10 w-full rounded-lg border border-zinc-200 bg-white pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-[#4C1D95] focus:ring-2 focus:ring-[#4C1D95]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                             />
                         </div>
                     </div>

@@ -113,7 +113,10 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Move(r *web.Request) *web.Response {
-	id := r.RouteField("id")
+	id, err := r.PathInt("id")
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
 	var body struct {
 		Status   string `json:"status"`
 		Position int    `json:"position"`
@@ -126,12 +129,12 @@ func Move(r *web.Request) *web.Response {
 	}
 
 	now := time.Now().UTC()
-	var completedAt *time.Time
+	var completedAt any
 	if body.Status == "done" {
-		completedAt = &now
+		completedAt = now
 	}
 
-	_, err := db.Exec(r.Context(), `
+	_, err = db.Exec(r.Context(), `
 		update tasks set status = ?, position = ?, completed_at = ?, updated_at = ? where id = ?
 	`, body.Status, body.Position, completedAt, now, id)
 	if err != nil {
@@ -142,7 +145,10 @@ func Move(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	id := r.RouteField("id")
+	id, err := r.PathInt("id")
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
 	if _, err := db.Exec(r.Context(), "delete from tasks where id = ?", id); err != nil {
 		return web.Abort(http.StatusInternalServerError)
 	}
